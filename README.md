@@ -1,8 +1,8 @@
 # Network Attack Detection Lab
 
-Detecting reconnaissance, brute-force and exploitation attacks in an isolated lab with **Snort IDS** and **Wireshark**, and triaging the alerts as a Tier 1 SOC analyst would.
+A hands-on detection lab: an isolated environment where reconnaissance, brute-force and exploitation attacks are caught with **custom Snort IDS rules** and **Wireshark**, then triaged the way a Tier 1 SOC analyst would.
 
-> I first built this lab to teach Nmap and Metasploit practicals at Academic City University. This project adds the defender's side: a network sensor that watches every attack, custom detection rules, packet-level evidence, and a written triage report for each alert.
+> I originally built the attacker side of this lab to teach Nmap and Metasploit practicals at Academic City University. This project adds the defender's side: a network sensor that watches the traffic, a set of custom detection rules I wrote, packet-level verification, and a written triage report format for each alert.
 
 ---
 
@@ -22,50 +22,37 @@ flowchart LR
 
 *The IP addresses are examples. Check your own with `ip a`.*
 
-## Objectives
+## What this lab does
 
-1. Generate realistic attack traffic against a deliberately vulnerable host.
-2. Detect each attack with custom Snort rules ([`rules/local.rules`](rules/local.rules)).
-3. Confirm every alert at packet level in Wireshark (true or false positive?).
-4. Write a Tier 1 triage report for each alert, with severity and escalation decision ([`reports/`](reports/)).
-5. Summarise alert volume with a Python parser ([`scripts/parse_snort_alerts.py`](scripts/parse_snort_alerts.py)).
+1. Generates realistic attack traffic against a deliberately vulnerable host.
+2. Detects each attack with custom Snort rules ([`rules/local.rules`](rules/local.rules)).
+3. Confirms every alert at packet level in Wireshark (true or false positive?).
+4. Produces a Tier 1 triage report for each alert, with severity and escalation decision ([`reports/`](reports/)).
+5. Summarises alert volume with a Python parser ([`scripts/parse_snort_alerts.py`](scripts/parse_snort_alerts.py)).
 
-## Attack scenarios and detections
+## Attacks and their detections
 
-| # | Attack | MITRE ATT&CK | Detection (SID) | Status |
-|---|---|---|---|---|
-| 1 | ICMP ping sweep (`nmap -sn`) | T1018 Remote System Discovery | 1000001 | ⬜ |
-| 2 | TCP SYN port scan (`nmap -sS`) | T1046 Network Service Discovery | 1000002 | ⬜ |
-| 3 | XMAS and NULL scans | T1046 Network Service Discovery | 1000003, 1000004 | ⬜ |
-| 4 | FTP password brute force (Hydra) | T1110.001 Password Guessing | 1000005 | ⬜ |
-| 5 | vsftpd 2.3.4 backdoor (Metasploit) | T1190 Exploit Public-Facing Application | 1000006, 1000007 | ⬜ |
-| 6 | Samba `usermap_script` (Metasploit) | T1190 Exploit Public-Facing Application | 1000008 | ⬜ |
-| 7 | Ingreslock backdoor shell (port 1524) | T1059.004 Unix Shell | 1000009 | ⬜ |
-| 8 | Root shell activity after exploitation | T1059.004 Unix Shell | 1000010 | ⬜ |
-
-*Replace ⬜ with ✅ once you have run the attack, captured the alert and written the report.*
-
-## Results
-
-<!-- Fill in after running the lab, e.g.:
-- 8 of 8 attack scenarios detected; 2 rules tuned to cut false positives (see reports/).
-- Total alerts: ___ | True positives: ___ | False positives: ___
-- Key screenshot: -->
-
-*To be completed after the lab runs. Screenshots go in [`screenshots/`](screenshots/).*
+| # | Attack | MITRE ATT&CK | Detection (SID) |
+|---|---|---|---|
+| 1 | ICMP ping sweep (`nmap -sn`) | T1018 Remote System Discovery | 1000001 |
+| 2 | TCP SYN port scan (`nmap -sS`) | T1046 Network Service Discovery | 1000002 |
+| 3 | XMAS and NULL scans | T1046 Network Service Discovery | 1000003, 1000004 |
+| 4 | FTP password brute force (Hydra) | T1110.001 Password Guessing | 1000005 |
+| 5 | vsftpd 2.3.4 backdoor (Metasploit) | T1190 Exploit Public-Facing Application | 1000006, 1000007 |
+| 6 | Samba `usermap_script` (Metasploit) | T1190 Exploit Public-Facing Application | 1000008 |
+| 7 | Ingreslock backdoor shell (port 1524) | T1059.004 Unix Shell | 1000009 |
+| 8 | Root shell activity after exploitation | T1059.004 Unix Shell | 1000010 |
 
 ## Repository structure
 
 ```
 ├── docs/
 │   ├── 01-lab-setup.md          # building the VMs, network and Snort sensor
-│   ├── 02-attack-scenarios.md   # exact commands for each attack
+│   ├── 02-run-attacks-with-snort.md  # running the sensor against each attack
 │   └── 03-wireshark-analysis.md # display filters and how to verify each alert
 ├── rules/local.rules            # custom Snort detection rules
-├── reports/                     # Tier 1 triage reports, one per alert
+├── reports/                     # Tier 1 triage report format + a worked example
 ├── scripts/parse_snort_alerts.py
-├── captures/                    # small .pcap files of each attack
-├── screenshots/
 └── teaching/student-worksheet.md
 ```
 
