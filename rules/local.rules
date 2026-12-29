@@ -1,0 +1,54 @@
+# ---------------------------------------------------------------------------
+# Custom Snort detection rules for the Network Attack Detection Lab
+# Each rule detects one attack from the Metasploitable 2 attack guide.
+# HOME_NET is the lab host-only network (set in snort.conf, e.g. 192.168.56.0/24).
+# SID range 1000001+ is reserved by Snort for local rules.
+# ---------------------------------------------------------------------------
+
+# --- Exercise 1: Host discovery and port scanning --------------------------
+
+# 1. ICMP ping sweep (nmap -sn)
+alert icmp !$HOME_NET any -> $HOME_NET any (msg:"LAB Recon - ICMP ping sweep"; itype:8; sid:1000001; rev:1;)
+
+# 2. TCP SYN port scan (nmap -sS) - many SYNs from one host in a short window
+alert tcp !$HOME_NET any -> $HOME_NET any (msg:"LAB Recon - TCP SYN port scan"; flags:S; detection_filter:track by_src, count 30, seconds 5; sid:1000002; rev:1;)
+
+# 3. XMAS scan (FIN+PSH+URG set) - an illegal flag combination
+alert tcp !$HOME_NET any -> $HOME_NET any (msg:"LAB Recon - XMAS scan (FIN PSH URG)"; flags:FPU; sid:1000003; rev:1;)
+
+# 4. NULL scan (no flags set)
+alert tcp !$HOME_NET any -> $HOME_NET any (msg:"LAB Recon - NULL scan (no flags)"; flags:0; sid:1000004; rev:1;)
+
+# --- Exercise 7: SSH brute force (Hydra) -----------------------------------
+
+# 5. Repeated SSH connection attempts from one source = brute force
+alert tcp !$HOME_NET any -> $HOME_NET 22 (msg:"LAB Brute Force - SSH login attempts"; flags:S; detection_filter:track by_src, count 10, seconds 20; sid:1000005; rev:1;)
+
+# --- Exercise 3: vsftpd 2.3.4 backdoor -------------------------------------
+
+# 6. The ":)" backdoor trigger sent to the FTP service
+alert tcp !$HOME_NET any -> $HOME_NET 21 (msg:"LAB Exploit - vsftpd 2.3.4 backdoor trigger"; content:"USER "; content:"|3a 29|"; distance:0; sid:1000006; rev:1;)
+
+# 7. Any connection to the backdoor shell port that vsftpd opens (TCP 6200)
+alert tcp any any -> $HOME_NET 6200 (msg:"LAB Exploit - vsftpd backdoor shell port 6200 access"; flags:S; sid:1000007; rev:1;)
+
+# --- Exercise 4: Samba usermap_script --------------------------------------
+
+# 8. Shell metacharacters in Samba session setup (command injection via username)
+alert tcp !$HOME_NET any -> $HOME_NET 139 (msg:"LAB Exploit - Samba username map script attempt"; content:"/="; sid:1000008; rev:1;)
+
+# --- Exercise 6: Java RMI ---------------------------------------------------
+
+# 9. Connection to the Java RMI registry port used in the exploit (TCP 1099)
+alert tcp !$HOME_NET any -> $HOME_NET 1099 (msg:"LAB Exploit - Java RMI registry access"; flags:S; sid:1000009; rev:1;)
+
+# --- Exercise 8: DVWA web application attacks ------------------------------
+
+# 10. SQL injection pattern in an HTTP request
+alert tcp !$HOME_NET any -> $HOME_NET 80 (msg:"LAB Web - SQL injection attempt"; content:"OR '1'='1"; nocase; http_uri; sid:1000010; rev:1;)
+
+# 11. Reflected XSS - a script tag in an HTTP request
+alert tcp !$HOME_NET any -> $HOME_NET 80 (msg:"LAB Web - Reflected XSS script tag"; content:"<script>"; nocase; http_uri; sid:1000011; rev:1;)
+
+# 12. Command injection - a shell separator followed by a command in an HTTP request
+alert tcp !$HOME_NET any -> $HOME_NET 80 (msg:"LAB Web - OS command injection attempt"; content:"|3b 20|id"; http_uri; sid:1000012; rev:1;)
