@@ -1,8 +1,8 @@
 # 02 – Running the Attacks While Snort Watches
 
-This project is the **defender's half** of a lab you already have. The attack
-commands live in your own ethical-hacking lab guide (the Metasploitable 2 guide
-you use with students). This document does not repeat them. It tells you how to
+This project is the **defender's half** of attacker's lab already done. The attack
+commands live in the ethical-hacking lab guide (the Metasploitable 2 lab)
+I use with my students). This document does not repeat them, howver it tells you how to
 run the sensor so that each attack in that guide produces an alert you can
 analyse.
 
@@ -16,13 +16,13 @@ analyse.
    ```bash
    sudo tcpdump -i enp0s3 -w ~/captures/scenario-02-syn-scan.pcap
    ```
-3. **Run one exercise** from your attack guide on the Kali VM.
+3. **Run one exercise** from the attack guide on the Kali VM.
 4. **Watch the alert** appear in the Snort console. Note the SID.
 5. **Stop the capture** (`Ctrl+C`) and open the `.pcap` in Wireshark
    ([03-wireshark-analysis.md](03-wireshark-analysis.md)).
 6. **Write the triage report** for that alert ([../reports/TEMPLATE.md](../reports/TEMPLATE.md)).
 
-## Which rule catches which exercise
+## Which rule maps with a corresponing exervise
 
 Mapping your attack guide to the rules in [`rules/local.rules`](../rules/local.rules):
 
@@ -37,19 +37,16 @@ Mapping your attack guide to the rules in [`rules/local.rules`](../rules/local.r
 | 7 – Hydra SSH brute force | 1000005 | SSH login attempts |
 | 8 – DVWA SQLi / XSS / cmd injection | 1000010 / 1000011 / 1000012 | web attack alerts |
 
-> **Exercise 5 (distcc)** has no custom rule yet. Leaving one gap is deliberate:
+> **Exercise 5 (distcc)** has no custom rule yet, and it is deliberate:
 > running an attack that your sensor *doesn't* catch is itself a finding. Note in
-> your report that the exploit succeeded with no alert, and that this is the kind
-> of blind spot a SOC closes by adding detection. Writing a rule for it is a good
-> exercise once the others work.
+> your report that the exploit succeeded with no alert, showing that is is a blindspot
+> Try to writing a rule for it yourself, and it serves as a good exercise.
 
 ## A note on the detection rules
 
 These rules are written for a quiet, isolated lab, so they favour catching the
 attack over being precise. On a real network some would be far too noisy — a
 single SYN-scan rule that fires on 30 SYNs in 5 seconds would alert on ordinary
-traffic. That gap between "works in the lab" and "survives production" is exactly
-what **rule tuning** is, and it is a real SOC skill. When you write up each alert,
-note whether the rule would cause false positives in production and how you would
-tighten it (thresholds, `flow` state, narrowing the content match). That
-commentary is worth as much to an interviewer as the detection itself.
+traffic. When you write up each alert, note whether the rule would cause false 
+positives in production and how you would tighten it (thresholds, `flow` state, 
+narrowing the content match).
