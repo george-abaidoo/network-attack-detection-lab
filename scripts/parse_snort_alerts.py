@@ -8,7 +8,7 @@ Snort's -A fast format writes one line per alert, e.g.:
   trigger [**] [Priority: 0] {TCP} 192.168.56.101:40112 -> 192.168.56.102:21
 
 This script counts alerts by signature and by source IP, and flags the busiest
-talkers, so a Tier 1 analyst can see at a glance what happened over a shift.
+talkers, so an analyst can see at a glance what happened over a shift.
 
 Usage:
     python3 parse_snort_alerts.py /path/to/alert
