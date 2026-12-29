@@ -1,8 +1,7 @@
 # 03 – Verifying Alerts in Wireshark
 
 A Snort alert tells you *something* matched a rule. Wireshark tells you *what
-actually happened on the wire*. Confirming an alert against the packets is the
-core Tier 1 skill: is this a true positive, or did the rule misfire?
+actually happened on the wire* : is this a true positive, or did the rule misfire?
 
 Open each `.pcap` you captured (**File → Open**) and use the display filters below.
 
@@ -47,6 +46,4 @@ injection worked.
 ## Turning this into evidence
 
 For each confirmed alert, take one screenshot that shows the payload or the pattern
-clearly, and save it in [`../screenshots/`](../screenshots/) named for the scenario.
-Those screenshots are what make the triage reports credible to anyone reading your
-GitHub — including an interviewer.
+clearly.
